@@ -41,6 +41,11 @@ MODE_LABELS = {
 }
 # modes whose edits make one undo step: an insert session, the answers to :s///c
 GROUPED_MODES = ("insert", "confirm")
+# CTRL-W targets → the direction of the editor's view.focus_group (Untitled 3000 0.4.0)
+FOCUS_DIRECTIONS = {
+    "left": "left", "right": "right", "up": "top", "down": "bottom", "next": "next",
+    "prev": "previous", "last": "last",
+}  # fmt: skip
 
 
 def buffer_key(view: api.View) -> str:
@@ -216,12 +221,22 @@ class VimPlugin:
             if eff.goto is not None:
                 self.goto(window, *eff.goto)
             if eff.window is not None:
-                # plugin API 1.1 cannot tell which tab group a tab is in, nor focus a group
-                window.status_message(
-                    "moving between tab groups needs an editor API that is not there yet"
-                )
+                self.focus_group(window, eff.window)
         if eff.shell is not None:
             self.run_shell(view, eng, eff.shell, window)
+
+    def focus_group(self, window: api.Window, where: str) -> None:
+        """CTRL-W h j k l w W p: the editor's ``view.focus_group`` (it reports a missing
+        group itself)."""
+        direction = FOCUS_DIRECTIONS.get(where)
+        if direction is None:
+            window.status_message(f"CTRL-W: going to the {where} group is not supported")
+        elif not self.ctx.commands.exists("view.focus_group"):
+            window.status_message(
+                "moving between tab groups needs a newer editor (command view.focus_group)"
+            )
+        else:
+            self.ctx.commands.execute("view.focus_group", {"direction": direction})
 
     def run_shell(
         self, view: api.View, eng: Engine, req: ex.Shell, window: api.Window | None

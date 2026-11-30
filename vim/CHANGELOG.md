@@ -20,8 +20,8 @@ All notable changes to this plugin are documented here. The format follows
   `:r !cmd` and `:r file`. Commands run in the background, with `%` (the file) and `!`
   (the previous command).
 - **Splits**: `Ctrl-W s v o n c q`, `:split :vsplit :only :close :new :vnew :wincmd` on the
-  editor's tab groups. Moving between groups (`Ctrl-W w h j k l p …`) waits for an editor
-  API and says so.
+  editor's tab groups. `Ctrl-W h j k l w W p` (and the arrows) move between groups through
+  the editor's `view.focus_group` (Untitled 3000 0.4.0); an older editor says so.
 - **`p` / `P` over a visual block**: a one-line text goes on every line, a block at the
   corner, lines below.
 - `:normal!` runs keys without mappings.

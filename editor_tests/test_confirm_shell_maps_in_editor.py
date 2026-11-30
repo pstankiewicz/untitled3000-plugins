@@ -88,11 +88,19 @@ def test_split_and_only_with_tab_groups(frame: Any) -> None:
     type_keys(frame, ":vs\n")
     assert pump(lambda: nb.group_count() == 2)
     assert nb.group_of(right) == nb.active_group()
-    # moving between groups needs an editor API: the key says so and nothing moves
     ctrl(frame, "w")
     type_keys(frame, "h")
-    assert pump(lambda: "tab groups needs an editor API" in frame.status.GetStatusText(0))
-    assert nb.group_of(right) == nb.active_group()
+    if "view.focus_group" in frame.app.registry:  # editor 0.4.0
+        assert pump(lambda: nb.group_of(right) != nb.active_group())
+        ctrl(frame, "w")
+        type_keys(frame, "l")
+        assert pump(lambda: nb.group_of(right) == nb.active_group())
+        ctrl(frame, "w")
+        type_keys(frame, "p")
+        assert pump(lambda: nb.group_of(right) != nb.active_group())
+    else:  # the key says what is missing and nothing moves
+        assert pump(lambda: "needs a newer editor" in frame.status.GetStatusText(0))
+        assert nb.group_of(right) == nb.active_group()
     type_keys(frame, ":only\n")
     assert pump(lambda: nb.group_count() == 1)
     press(frame, "", code=27)

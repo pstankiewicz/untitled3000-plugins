@@ -91,15 +91,16 @@ Needs Untitled 3000 **0.3.0** or later (plugin API 1.1).
 - **Splits** (`Ctrl-W`): a Vim window is a tab group here.
   - `Ctrl-W s` / `v` (`:sp` / `:vs`) move the tab into a new group below / on the right. The
     editor shows a file once, so the tab moves instead of opening a second view.
+  - `Ctrl-W h j k l` (and the arrows) go to the group on that side, `w` / `W` to the next /
+    previous one, `p` to the one active before. This needs the editor's command
+    `view.focus_group` (Untitled 3000 0.4.0); an older editor says so in the status bar.
   - `Ctrl-W o` (`:only`) merges the groups. `Ctrl-W n` (`:new`, `:vnew`) opens a new file in
     a new group, and `Ctrl-W c` / `q` (`:close`) closes the tab. `:wincmd x` works too.
 - One insert session, one normal command, one `:` command, one `@` macro, the answers to a
   `:s///c` and a filter are each one undo step.
 
 **Not yet**:
-- Moving between tab groups (`Ctrl-W w W p t b h j k l`): plugin API 1.1 cannot tell which
-  group a tab is in or focus a group. The keys say so in the status bar; click the group
-  meanwhile.
+- `Ctrl-W t` / `b` (the first / last group).
 - Insert-mode and command-line mappings (`:imap`, `:cmap`): typing in insert mode goes to the
   editor, so the plugin never sees it. `<expr>` mappings.
 - Vim script beyond Ex commands: variables other than `mapleader`, `if`, functions,
@@ -179,7 +180,8 @@ API.
   used by the command line, a search and `f` / `t` / `r`,
 - `view.scroll_to_line`, `scroll_lines`, `page_lines`, `shift_line` and `visible_lines` for
   `zt` / `zz` / `zb` and `Ctrl-E` / `Y` / `D` / `U` / `F` / `B`,
-- `ctx.run_async` for shell commands and reading the vimrc.
+- `ctx.run_async` for shell commands and reading the vimrc,
+- `ctx.commands.execute` for the editor's split commands and `view.focus_group`.
 
 The editor restores the caret, context keys, status fields and text handler when the plugin
 is disabled or removed.
